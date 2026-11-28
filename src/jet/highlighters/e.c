@@ -28,6 +28,8 @@ static Keyword keywords[] = {
   { WSTR_LIT(U"break"), KW_COLOR },
   { WSTR_LIT(U"continue"), KW_COLOR },
   { WSTR_LIT(U"nobreak"), KW_COLOR },
+  { WSTR_LIT(U"enum"), KW_COLOR },
+  { WSTR_LIT(U"union"), KW_COLOR },
   { WSTR_LIT(U"bool"), TYPE_COLOR },
   { WSTR_LIT(U"s8"), TYPE_COLOR },
   { WSTR_LIT(U"s16"), TYPE_COLOR },
