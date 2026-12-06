@@ -874,6 +874,20 @@ i32 main(i32 argc, char **argv) {
           }
         } break;
 
+        case WinxKeyCodeG: {
+          if (is_ctrl_pressed) {
+            if (editor.mode == JetModeEditor) {
+              editor.provider = &goto_line_provider;
+              editor.selected_option = 0;
+              editor.mode = JetModeCommandPalette;
+              editor.completing = false;
+              buffer_reset(editor_current_buffer(&editor));
+            } else if (editor.mode == JetModeCommandPalette) {
+              editor.mode = JetModeEditor;
+            }
+          }
+        } break;
+
         case WinxKeyCodeEscape: {
           if (editor.mode == JetModeEditor) {
             editor.completing = false;

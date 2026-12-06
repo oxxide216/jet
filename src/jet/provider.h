@@ -31,5 +31,6 @@ extern Provider open_new_file_provider;
 extern Provider save_file_provider;
 extern Provider save_new_file_provider;
 extern Provider error_provider;
+extern Provider goto_line_provider;
 
 #endif // PROVIDER_H
