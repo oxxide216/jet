@@ -379,43 +379,108 @@ i32 main(i32 argc, char **argv) {
                 }
               } else {
                 if (is_shift_pressed) {
+                  u32 min_row, min_col, max_row, max_col;
+                  get_buffer_selection_bounds(&CURRENT_BUFFER(),
+                                              &min_row, &min_col,
+                                              &max_row, &max_col);
+
                   u32 prev_col = CURRENT_BUFFER().cursor_col;
                   CURRENT_BUFFER().cursor_col = 0;
 
+                  Buffer *buffer = editor_current_buffer(&editor);
                   u32 diff = 0;
 
-                  Buffer *buffer = editor_current_buffer(&editor);
-                  for (u32 i = 0;
-                       i < SPACES_PER_TAB &&
-                       buffer_get_char_at_cursor(buffer) == ' ';
-                       ++i) {
-                    editor_update_inline_errors_before_action(&editor, ActionRemoveAtCursor);
-                    editor_update_completions_before_action(&editor, ActionRemoveAtCursor);
-                    highlighter_update_before_action(&CURRENT_MAIN_BUFFER(), ActionRemoveAtCursor);
+                  if (CURRENT_BUFFER().is_selecting) {
+                    u32 prev_row = CURRENT_BUFFER().cursor_row;
 
-                    buffer_remove_at_cursor(buffer);
+                    CURRENT_BUFFER().is_selecting = false;
 
-                    ++diff;
+                    for (u32 i = min_row; i < max_row; ++i) {
+                      CURRENT_BUFFER().cursor_row = i;
+
+                      for (u32 j = 0;
+                           j < SPACES_PER_TAB &&
+                           buffer_get_char_at_cursor(buffer) == ' ';
+                           ++j) {
+                        editor_update_inline_errors_before_action(&editor, ActionRemoveAtCursor);
+                        editor_update_completions_before_action(&editor, ActionRemoveAtCursor);
+                        highlighter_update_before_action(&CURRENT_MAIN_BUFFER(), ActionRemoveAtCursor);
+
+                        buffer_remove_at_cursor(buffer);
+
+                        if (i == prev_row)
+                          ++diff;
+                      }
+
+                      editor_update_completions_after_action(&editor, ActionRemoveAtCursor);
+                      highlighter_redo_line(&CURRENT_MAIN_BUFFER(), CURRENT_BUFFER().cursor_row);
+                    }
+
+                    CURRENT_BUFFER().is_selecting = true;
+                    CURRENT_BUFFER().cursor_row = prev_row;
+                  } else {
+                    for (u32 i = 0;
+                         i < SPACES_PER_TAB &&
+                         buffer_get_char_at_cursor(buffer) == ' ';
+                         ++i) {
+                      editor_update_inline_errors_before_action(&editor, ActionRemoveAtCursor);
+                      editor_update_completions_before_action(&editor, ActionRemoveAtCursor);
+                      highlighter_update_before_action(&CURRENT_MAIN_BUFFER(), ActionRemoveAtCursor);
+
+                      buffer_remove_at_cursor(buffer);
+
+                        ++diff;
+                    }
+
+                    editor_update_completions_after_action(&editor, ActionRemoveAtCursor);
+                    highlighter_redo_line(&CURRENT_MAIN_BUFFER(), CURRENT_BUFFER().cursor_row);
                   }
-
-                  editor_update_completions_after_action(&editor, ActionRemoveAtCursor);
-                  highlighter_redo_line(&CURRENT_MAIN_BUFFER(), CURRENT_BUFFER().cursor_row);
 
                   CURRENT_BUFFER().cursor_col = prev_col < diff ? 0 : prev_col - diff;
                 } else {
+                  u32 min_row, min_col, max_row, max_col;
+                  get_buffer_selection_bounds(&CURRENT_BUFFER(),
+                                              &min_row, &min_col,
+                                              &max_row, &max_col);
+
                   u32 prev_col = CURRENT_BUFFER().cursor_col;
                   CURRENT_BUFFER().cursor_col = 0;
 
-                  for (u32 i = 0; i < SPACES_PER_TAB; ++i) {
-                    editor_update_inline_errors_before_action(&editor, ActionInsert);
-                    editor_update_completions_before_action(&editor, ActionInsert);
-                    highlighter_update_before_action(&CURRENT_MAIN_BUFFER(), ActionInsert);
+                  if (CURRENT_BUFFER().is_selecting) {
+                    u32 prev_row = CURRENT_BUFFER().cursor_row;
 
-                    buffer_insert(editor_current_buffer(&editor), ' ');
+                    CURRENT_BUFFER().is_selecting = false;
+
+                    for (u32 i = min_row; i < max_row; ++i) {
+                      CURRENT_BUFFER().cursor_row = i;
+                      CURRENT_BUFFER().cursor_col = 0;
+
+                      for (u32 j = 0; j < SPACES_PER_TAB; ++j) {
+                        editor_update_inline_errors_before_action(&editor, ActionInsert);
+                        editor_update_completions_before_action(&editor, ActionInsert);
+                        highlighter_update_before_action(&CURRENT_MAIN_BUFFER(), ActionInsert);
+
+                        buffer_insert(editor_current_buffer(&editor), ' ');
+                      }
+
+                      editor_update_completions_after_action(&editor, ActionInsert);
+                      highlighter_redo_line(&CURRENT_MAIN_BUFFER(), CURRENT_BUFFER().cursor_row);
+                    }
+
+                    CURRENT_BUFFER().is_selecting = true;
+                    CURRENT_BUFFER().cursor_row = prev_row;
+                  } else {
+                    for (u32 i = 0; i < SPACES_PER_TAB; ++i) {
+                      editor_update_inline_errors_before_action(&editor, ActionInsert);
+                      editor_update_completions_before_action(&editor, ActionInsert);
+                      highlighter_update_before_action(&CURRENT_MAIN_BUFFER(), ActionInsert);
+
+                      buffer_insert(editor_current_buffer(&editor), ' ');
+                    }
+
+                    editor_update_completions_after_action(&editor, ActionInsert);
+                    highlighter_redo_line(&CURRENT_MAIN_BUFFER(), CURRENT_BUFFER().cursor_row);
                   }
-
-                  editor_update_completions_after_action(&editor, ActionInsert);
-                  highlighter_redo_line(&CURRENT_MAIN_BUFFER(), CURRENT_BUFFER().cursor_row);
 
                   CURRENT_BUFFER().cursor_col = prev_col + SPACES_PER_TAB;
                 }
