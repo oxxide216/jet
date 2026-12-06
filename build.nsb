@@ -6,7 +6,7 @@ fonts = fonts/JetBrainsMono-Medium.ttf
 
 [jet]
 src = src/jet/**.c src/common/**.c
-deps = viking winx cns
+deps = $build_dir/viking $build_dir/winx $build_dir/cns
 ghost_deps = $build_dir/assets.c
 cflags = $cflags
 ldflags = $ldflags
@@ -14,7 +14,7 @@ incpath = $build_dir
 
 [jwrap]
 src = src/jwrap/**.c src/common/**.c
-deps = cns
+deps = $build_dir/cns
 cflags = $cflags
 incpath = $build_dir
 
@@ -63,20 +63,20 @@ type = custom
 cmd = glslc -o $build_dir/shaders/circle.frag.spv shaders/circle.frag
 src = shaders/circle.frag
 
-[viking]
+[$build_dir/viking]
 type = custom
 name_type = static_lib
-cmd = make -C libs/viking -B && cp libs/viking/libviking.* .
+cmd = make -C libs/viking -B && cp libs/viking/libviking.* $build_dir
 src = libs/viking/src/**.c
 
-[winx]
+[$build_dir/winx]
 type = custom
 name_type = static_lib
-cmd = make CFLAGS=-DWINX_VULKAN -C libs/viking/libs/winx -B && cp libs/viking/libs/winx/libwinx.* .
+cmd = make CFLAGS=-DWINX_VULKAN -C libs/viking/libs/winx -B && cp libs/viking/libs/winx/libwinx.* $build_dir
 src = libs/viking/libs/winx/src/**.c
 
-[cns]
+[$build_dir/cns]
 type = custom
 name_type = static_lib
-cmd = cp libs/cns/build-unix.nsb libs/cns/build.nsb && ./nsb libs/cns && cp libs/cns/libcns.* .
+cmd = cp libs/cns/build-unix.nsb libs/cns/build.nsb && ./nsb libs/cns && cp libs/cns/libcns.* $build_dir
 src = libs/cns/src/**.c

@@ -1088,22 +1088,32 @@ static Str get_target_full_file(Str file, Type type) {
     memcpy(full_file.ptr + file.len, ext.ptr, ext.len);
     return full_file;
   } else if (type == TypeStaticLib) {
+    u32 index = file.len;
+    while (index > 0 && file.ptr[index - 1] != '/')
+      --index;
+
     Str ext = get_static_lib_extension();
     Str full_file;
-    full_file.len = 3 + file.len + ext.len;
+    full_file.len = file.len + 3 + ext.len;
     full_file.ptr = malloc(full_file.len);
-    strcpy(full_file.ptr, "lib");
-    memcpy(full_file.ptr + 3, file.ptr, file.len);
-    memcpy(full_file.ptr + 3 + file.len, ext.ptr, ext.len);
+    memcpy(full_file.ptr, file.ptr, index);
+    strcpy(full_file.ptr + index, "lib");
+    memcpy(full_file.ptr + index + 3, file.ptr + index, file.len - index);
+    memcpy(full_file.ptr + file.len + 3, ext.ptr, ext.len);
     return full_file;
   } else if (type == TypeSharedLib) {
+    u32 index = file.len;
+    while (index > 0 && file.ptr[index - 1] != '/')
+      --index;
+
     Str ext = get_shared_lib_extension();
     Str full_file;
-    full_file.len = 3 + file.len + ext.len;
+    full_file.len = file.len + 3 + ext.len;
     full_file.ptr = malloc(full_file.len);
-    strcpy(full_file.ptr, "lib");
-    memcpy(full_file.ptr + 3, file.ptr, file.len);
-    memcpy(full_file.ptr + 3 + file.len, ext.ptr, ext.len);
+    memcpy(full_file.ptr, file.ptr, index);
+    strcpy(full_file.ptr + index, "lib");
+    memcpy(full_file.ptr + index + 3, file.ptr + index, file.len - index);
+    memcpy(full_file.ptr + file.len + 3, ext.ptr, ext.len);
     return full_file;
   } else if (type == TypeCustom || type == TypeBundle) {
     Str full_file;

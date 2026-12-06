@@ -1,6 +1,5 @@
 /nsb
 /bundler
-/lib*
 !/libs/
 /jet
 /jwrap
