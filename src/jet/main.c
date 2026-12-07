@@ -1602,6 +1602,8 @@ i32 main(i32 argc, char **argv) {
     free(editor.actual_completions.items);
   buffer_delete(&editor.palette_buffer);
   buffer_delete(&editor.search_buffer);
+  if (editor.provider)
+    editor.provider->free_opts(editor.options);
   for (u32 i = 0; i < editor.main_buffers.len; ++i) {
     buffer_delete(&editor.main_buffers.items[i].buffer);
     if (editor.main_buffers.items[i].file_path)
