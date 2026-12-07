@@ -395,7 +395,7 @@ i32 main(i32 argc, char **argv) {
 
                     CURRENT_BUFFER().is_selecting = false;
 
-                    for (u32 i = min_row; i < max_row; ++i) {
+                    for (u32 i = min_row; i <= max_row; ++i) {
                       CURRENT_BUFFER().cursor_row = i;
 
                       for (u32 j = 0;
@@ -451,7 +451,7 @@ i32 main(i32 argc, char **argv) {
 
                     CURRENT_BUFFER().is_selecting = false;
 
-                    for (u32 i = min_row; i < max_row; ++i) {
+                    for (u32 i = min_row; i <= max_row; ++i) {
                       CURRENT_BUFFER().cursor_row = i;
                       CURRENT_BUFFER().cursor_col = 0;
 
