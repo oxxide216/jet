@@ -346,8 +346,11 @@ i32 main(i32 argc, char **argv) {
               }
             } else if (editor.mode == JetModeCommandPalette) {
               if (editor.selected_option < editor.options.len) {
-                if (editor.provider->execute(&editor, editor.options, editor.selected_option))
+                if (editor.provider->execute(&editor, editor.options, editor.selected_option)) {
                   editor.mode = JetModeEditor;
+                  editor.provider->free_opts(editor.options);
+                  editor.options = (PaletteOptions) {0};
+                }
                 buffer_reset(&editor.palette_buffer);
               }
             } else if (editor.mode == JetModeSearch) {
@@ -705,6 +708,8 @@ i32 main(i32 argc, char **argv) {
               buffer_reset(editor_current_buffer(&editor));
             } else if (editor.mode == JetModeCommandPalette) {
               editor.mode = JetModeEditor;
+              editor.provider->free_opts(editor.options);
+              editor.options = (PaletteOptions) {0};
             }
           }
         } break;
@@ -733,6 +738,8 @@ i32 main(i32 argc, char **argv) {
               buffer_reset(editor_current_buffer(&editor));
             } else if (editor.mode == JetModeCommandPalette) {
               editor.mode = JetModeEditor;
+              editor.provider->free_opts(editor.options);
+              editor.options = (PaletteOptions) {0};
             }
           }
         } break;
@@ -949,6 +956,8 @@ i32 main(i32 argc, char **argv) {
               buffer_reset(editor_current_buffer(&editor));
             } else if (editor.mode == JetModeCommandPalette) {
               editor.mode = JetModeEditor;
+              editor.provider->free_opts(editor.options);
+              editor.options = (PaletteOptions) {0};
             }
           }
         } break;
@@ -959,6 +968,8 @@ i32 main(i32 argc, char **argv) {
           } else if (editor.mode == JetModeCommandPalette) {
             editor.mode = JetModeEditor;
             editor_switch_main_buffer(&editor, editor.current_main_buffer_index);
+            editor.provider->free_opts(editor.options);
+            editor.options = (PaletteOptions) {0};
           } else if (editor.mode == JetModeSearch) {
             bool iterated = false;
             while (searcher_undo(&editor.searcher,
@@ -1413,7 +1424,6 @@ i32 main(i32 argc, char **argv) {
                      window->height * (1.0 - PALETTE_HEIGHT_FACTOR) * 0.5 + BUFFER_PADDING + PALETTE_BORDER_WIDTH,
                      INFINITY, NULL);
 
-        editor.provider->free_opts(editor.options);
         editor.options = editor.provider->get_opts(&editor, line);
 
         if (editor.palette_scroll_y > editor.selected_option)
